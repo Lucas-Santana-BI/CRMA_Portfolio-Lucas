@@ -11,7 +11,7 @@ Este projeto é uma solução de inteligência de dados construída no Salesforc
 
 O objetivo do painel é oferecer visibilidade sobre o cumprimento das metas de cobertura corporativa e mapear a jornada de recorrência e retenção dos clientes entre os anos de 2025 e 2026.
 
-> **Demonstração do Dashboard:** [INSERIR AQUI O LINK PARA O SEU GIF `CRMA.gif`] para visualizar a interatividade, o mapa de calor e os medidores de meta.
+> **Demonstração do Dashboard:** [[Clique aqui para visualizar a interatividade, o mapa de calor e os medidores de meta.]](https://drive.google.com/file/d/1K7P3_42ZZoAkGnRPMre6NibLclr3-9xF/view?usp=drive_link) 
 ---
 
 ## 👨‍💻 Escopo de Atuação (End-to-End)
@@ -26,24 +26,36 @@ Neste projeto, fui o responsável integral pelo ciclo de vida dos dados, atuando
 O projeto foi estruturado integrando engenharia de dados (ETL) e regras de negócio avançadas para responder a 4 desafios principais:
 
 ### 1. Engenharia de Dados e Unificação de Fontes (ETL)
-* **O Desafio:** Consolidar e limpar uma base massiva de registros descentralizados (Projetos, Consultorias e Eventos) para criar uma tabela única e confiável de atendimentos.
-* **A Solução:** Utilizando as *Receitas de Dados* (Data Prep), orquestrei um fluxo completo de transformação[cite: 2]. Mapeei nós de filtragem, junção e transformação para unificar as origens e gerar o dataset final `SEBRAE_ATENDIMENTOS_CE`, garantindo a escalabilidade do modelo[cite: 2].
- *(Insira aqui a imagem "Receita de dados.png")*
+* **O Desafio:** Consolidar e limpar uma base massiva de registros descentralizados (Orientações presenciais e a distância, Consultorias e Eventos) para criar uma tabela única e confiável de atendimentos.
+* **A Solução:** Utilizando as *Receitas de Dados* (Data Prep), orquestrei um fluxo completo de transformação. Mapeei nós de filtragem, junção e transformação para unificar as origens e gerar o dataset final `SEBRAE_ATENDIMENTOS_CE`, garantindo a escalabilidade do modelo.
+  
+ *<img width="1919" height="909" alt="Receita de dados" src="https://github.com/user-attachments/assets/09201e22-c97c-41ee-8cde-489fe894315d" />*
 
-### 2. Filtragem Qualitativa de Interações
-* **O Desafio:** Separar os atendimentos rápidos ou superficiais dos serviços aprofundados prestados em 2026, para medir o real impacto do suporte oferecido.
-* **A Solução:** Através da linguagem SAQL, desenvolvi um filtro dinâmico que varre o dataset e exclui instrumentos básicos, como "Orientação Técnica Presencial", "Orientação Técnica a Distância", "Informação Presencial" e "Informação a Distância"[cite: 4]. Isso assegurou que os KPIs refletissem apenas interações de alto valor agregado[cite: 4].
- *(Insira aqui a imagem "SAQL 2.png")*
+### 2. Regras de Negócio e Filtragem Qualitativa em SAQL
+* **O Desafio:** Garantir que os KPIs corporativos contabilizassem apenas atendimentos qualificados e empresas ativas, eliminando ruídos cadastrais e interações puramente informativas.
+* **A Solução:** Desenvolvimento de scripts em SAQL incorporando lógicas condicionais complexas:
+  * **Qualificação de Instrumentos:** Exclusão de atendimentos do tipo `Informação a Distância` e `Informação Presencial`, e crivo para o instrumento `Feira` apenas quando o cliente constar como `Expositor`.
+  * **Saneamento Cadastral:** Filtragem de contas por situação válida (`Ativa`, `Inapta`, `Pendente de Regularização` ou `Regular`), expurgando empresas baixadas, canceladas ou nulas.
+  * **Validação Territorial:** Filtro de escopo estadual (`BillingState in ["Ceará", "CEARÁ"]`), contemplando a regra de exceção para o projeto digital (`Atendimento Digital URC`).
+
+*<img width="1373" height="288" alt="SAQL 1" src="https://github.com/user-attachments/assets/7fac72eb-e776-489a-a96b-22f11e24855b" />*
+*<img width="1374" height="284" alt="SAQL 2" src="https://github.com/user-attachments/assets/9fe5431a-a340-4f8e-b47a-d3d1527fea0c" />*
+
 
 ### 3. Análise de Retenção e Recorrência (Safra 2025 vs 2026)
-* **O Desafio:** Identificar com exatidão a taxa de retorno da carteira de clientes, ou seja, descobrir quais CNPJs atendidos em 2025 retornaram para consumir serviços qualificados em 2026.
-* **A Solução:** Aplicação de cruzamento de dados utilizando a função `cogroup` no SAQL[cite: 5]. O script isolou a base de 2025[cite: 3], cruzou com a base qualitativa de 2026[cite: 5] e, de forma iterativa, identificou um grupo focal de exatos **3.447 clientes recorrentes** válidos entre os dois anos[cite: 6].
- *(Insira aqui a imagem "SAQL 4.png")*
+* **O Desafio:** Mapear a fidelização da carteira, identificando quais clientes atendidos em 2025 retornaram para novas interações no ciclo de 2026.
+* **A Solução:** Cruzamento analítico com a função `cogroup` em SAQL isolando as safras anuais e calculando a intersecção de `AccountId`, permitindo a identificação de clientes recorrentes válidos entre os períodos.
+
+*<img width="1391" height="296" alt="SAQL 3" src="https://github.com/user-attachments/assets/b7b56fbe-c1f2-4927-8d0a-3ac63295904b" />*
 
 ### 4. Monitoramento de Metas de Cobertura e Capilaridade
-* **O Desafio:** Acompanhar em tempo real a penetração do Sebrae no estado e o atingimento de metas específicas por porte de empresa (MEI e ME+EPP).
-* **A Solução:** Construção de uma interface executiva com mapa de calor geográfico para identificar gargalos municipais[cite: 1]. O dashboard monitora um volume total de **256.442 atendimentos** e **107.341 PJs** de forma fluida, com medidores de progresso (*gauges*) acompanhando as metas de MEI (45.694) e ME+EPP (60.548)[cite: 1].
- *(Insira aqui a imagem "Painel Full screen")*
+* **O Desafio:** Acompanhar em tempo real a penetração territorial e a distribuição de cobertura por porte empresarial.
+* **A Solução:** Dashboard analítico monitorando o total de atendimentos e o número de clientes únicos, com acompanhamento de metas em medidores executivos:
+  * **Cobertura MEI:** Microempreendedores individuais atendidos.
+  * **Cobertura ME + EPP:** Micro e pequenas empresas atendidas.
+  * **Visão Territorial e Setorial:** Mapa de densidade municipal no Ceará e segmentação automática por divisão de atividade econômica (CNAE).
+
+*<img width="1904" height="3432" alt="Painel_SEBRAE_CE (10)" src="https://github.com/user-attachments/assets/fe6b457f-2f31-41b5-b645-44220809269a" />*
 
 ---
 
@@ -67,6 +79,7 @@ O projeto foi estruturado integrando engenharia de dados (ETL) e regras de negó
 
 ---
 ---
+
 *Gostou do projeto ou tem alguma dúvida sobre os scripts e fluxos de dados? Sinta-se à vontade para conectar-se comigo!*
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/lucas-santana-98251325a)
